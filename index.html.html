@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MTOW Calc" />
+  <meta name="theme-color" content="#000000" />
+  <title>MTOW Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      background: linear-gradient(160deg, #0a0a0f 0%, #0d1117 50%, #0a0f0d 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 48px) 16px env(safe-area-inset-bottom, 24px);
+    }
+
+    .container { width: 100%; max-width: 390px; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 28px; padding-top: 8px; }
+    .header .subtitle { font-size: 0.6rem; letter-spacing: 0.25em; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 6px; }
+    .header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+    .header .desc { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-top: 4px; }
+
+    /* Card */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+
+    /* Label */
+    label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* Select & Input */
+    select, input[type="number"] {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      margin-bottom: 14px;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-color: rgba(255,255,255,0.07);
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input::placeholder { color: rgba(255,255,255,0.2); }
+
+    /* Specs */
+    .specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      background: rgba(34,197,94,0.06);
+      border: 1px solid rgba(34,197,94,0.15);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .spec-item { text-align: center; }
+    .spec-item .spec-label { font-size: 0.58rem; color: rgba(34,197,94,0.6); letter-spacing: 0.1em; margin-bottom: 3px; }
+    .spec-item .spec-value { font-size: 0.78rem; color: rgba(34,197,94,0.9); font-weight: 600; }
+
+    /* Error */
+    .error {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* Button */
+    .btn-calc {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #1a6b3c, #22c55e);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      font-family: inherit;
+      text-transform: uppercase;
+      -webkit-appearance: none;
+    }
+    .btn-calc:active { opacity: 0.85; transform: scale(0.98); }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      -webkit-appearance: none;
+    }
+    .btn-reset:active { opacity: 0.7; }
+
+    /* Steps */
+    .steps-title {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .step-label { font-size: 0.76rem; color: rgba(255,255,255,0.4); }
+    .step-label.green { color: rgba(34,197,94,0.8); }
+    .step-value { font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.7); font-variant-numeric: tabular-nums; }
+    .step-value.green { color: rgba(34,197,94,0.9); }
+
+    /* Answer */
+    .answer-box {
+      background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(34,197,94,0.06));
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 18px;
+    }
+    .answer-factor { font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(34,197,94,0.6); text-transform: uppercase; margin-bottom: 6px; }
+    .answer-sub { font-size: 0.78rem; color: rgba(255,255,255,0.35); margin-bottom: 6px; }
+    .answer-value { font-size: 2.5rem; font-weight: 700; color: #22c55e; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .answer-unit { font-size: 0.85rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+    .hidden { display: none; }
+
+    /* Install hint */
+    .install-hint {
+      text-align: center;
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .install-hint p { font-size: 0.7rem; color: rgba(255,255,255,0.25); line-height: 1.6; }
+    .install-hint strong { color: rgba(255,255,255,0.45); }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="subtitle">Performance Calculator</div>
+      <h1>MTOW</h1>
+      <div class="desc">Maximum Takeoff Weight</div>
+    </div>
+
+    <!-- Input Card -->
+    <div class="card">
+      <label>Registration</label>
+      <select id="regSelect" onchange="onAircraftChange()">
+        <option value="">เลือกทะเบียนเครื่องบิน</option>
+        <option value="RDPL-34223">RDPL-34223</option>
+        <option value="RDPL-34199">RDPL-34199</option>
+        <option value="RDPL-34188">RDPL-34188</option>
+      </select>
+
+      <div class="specs hidden" id="specsBox">
+        <div class="spec-item">
+          <div class="spec-label">MZFW</div>
+          <div class="spec-value" id="specMZFW">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">MLDW</div>
+          <div class="spec-value" id="specMLDW">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">MTOW</div>
+          <div class="spec-value" id="specMTOW">—</div>
+        </div>
+      </div>
+
+      <label>EZFW</label>
+      <input type="number" id="ezfw" inputmode="numeric" placeholder="kg" />
+
+      <label>Trip Fuel</label>
+      <input type="number" id="tripFuel" inputmode="numeric" placeholder="kg" />
+
+      <label>Block Fuel</label>
+      <input type="number" id="blockFuel" inputmode="numeric" placeholder="kg" />
+
+      <div class="error hidden" id="errorBox"></div>
+
+      <button class="btn-calc" onclick="calculate()">คำนวณ</button>
+    </div>
+
+    <!-- Result Card -->
+    <div class="card hidden" id="resultCard">
+      <div class="steps-title">การคำนวณ</div>
+
+      <div class="step-row">
+        <span class="step-label">A1 = MZFW + Block Fuel</span>
+        <span class="step-value" id="resA1">—</span>
+      </div>
+      <div class="step-row">
+        <span class="step-label">A2 = MLDW + Trip Fuel</span>
+        <span class="step-value" id="resA2">—</span>
+      </div>
+      <div class="step-row">
+        <span class="step-label green" id="resMinLabel">min(A1, A2)</span>
+        <span class="step-value green" id="resMin">—</span>
+      </div>
+      <div class="step-row">
+        <span class="step-label">A3 = min(A1,A2) − EZFW</span>
+        <span class="step-value" id="resA3">—</span>
+      </div>
+      <div class="step-row">
+        <span class="step-label">A4 = MTOW − EZFW</span>
+        <span class="step-value" id="resA4">—</span>
+      </div>
+
+      <div class="answer-box">
+        <div class="answer-factor" id="answerFactor">Limiting Factor: —</div>
+        <div class="answer-sub">น้ำหนักวิ่งขึ้นสูงสุด = min(A3, A4, 19,004)</div>
+        <div class="answer-value" id="answerValue">—</div>
+        <div class="answer-unit">kg</div>
+      </div>
+
+      <button class="btn-reset" onclick="resetAll()">คำนวณใหม่</button>
+    </div>
+
+    <!-- Install Hint (shown only in browser) -->
+    <div class="install-hint" id="installHint">
+      <p>💡 เพื่อใช้งานแบบออฟไลน์:<br/>
+      กด <strong>Share</strong> → <strong>"Add to Home Screen"</strong><br/>
+      เพื่อติดตั้งบน iPhone ของคุณ</p>
+    </div>
+
+  </div>
+
+  <script>
+    const AIRCRAFT = {
+      "RDPL-34223": { MZFW: 61000, MLDW: 64500, MTOW: 73500 },
+      "RDPL-34199": { MZFW: 62500, MLDW: 66000, MTOW: 77000 },
+      "RDPL-34188": { MZFW: 62500, MLDW: 66000, MTOW: 77000 },
+    };
+
+    function fmt(n) {
+      return n.toLocaleString("en-US");
+    }
+
+    function onAircraftChange() {
+      const reg = document.getElementById("regSelect").value;
+      const specsBox = document.getElementById("specsBox");
+      if (reg && AIRCRAFT[reg]) {
+        const ac = AIRCRAFT[reg];
+        document.getElementById("specMZFW").textContent = fmt(ac.MZFW);
+        document.getElementById("specMLDW").textContent = fmt(ac.MLDW);
+        document.getElementById("specMTOW").textContent = fmt(ac.MTOW);
+        specsBox.classList.remove("hidden");
+      } else {
+        specsBox.classList.add("hidden");
+      }
+      hideResult();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("errorBox");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hideError() {
+      document.getElementById("errorBox").classList.add("hidden");
+    }
+
+    function hideResult() {
+      document.getElementById("resultCard").classList.add("hidden");
+    }
+
+    function calculate() {
+      hideError();
+      hideResult();
+
+      const reg = document.getElementById("regSelect").value;
+      const tf = parseFloat(document.getElementById("tripFuel").value);
+      const bf = parseFloat(document.getElementById("blockFuel").value);
+      const ez = parseFloat(document.getElementById("ezfw").value);
+
+      if (!reg) return showError("กรุณาเลือกทะเบียนเครื่องบิน");
+      if (isNaN(tf) || isNaN(bf) || isNaN(ez)) return showError("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+
+      const PAYLOAD_LIMIT = 19004;
+      const ac = AIRCRAFT[reg];
+      const A1 = ac.MZFW + bf;
+      const A2 = ac.MLDW + tf;
+      const minA1A2 = Math.min(A1, A2);
+      const A3 = minA1A2 - ez;
+      const A4 = ac.MTOW - ez;
+      const answer = Math.min(A3, A4, PAYLOAD_LIMIT);
+
+      const minLabel = A1 <= A2 ? "min(A1, A2) → A1" : "min(A1, A2) → A2";
+      const limitedBy = answer === PAYLOAD_LIMIT
+        ? "Payload Limit (19,004 kg)"
+        : A3 <= A4
+          ? (A1 <= A2 ? "MZFW + Block Fuel" : "MLDW + Trip Fuel")
+          : "MTOW";
+
+      document.getElementById("resA1").textContent = fmt(A1) + " kg";
+      document.getElementById("resA2").textContent = fmt(A2) + " kg";
+      document.getElementById("resMinLabel").textContent = minLabel;
+      document.getElementById("resMin").textContent = fmt(minA1A2) + " kg";
+      document.getElementById("resA3").textContent = fmt(A3) + " kg";
+      document.getElementById("resA4").textContent = fmt(A4) + " kg";
+      document.getElementById("answerFactor").textContent = "Limiting Factor: " + limitedBy;
+      document.getElementById("answerValue").textContent = fmt(answer);
+
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetAll() {
+      document.getElementById("regSelect").value = "";
+      document.getElementById("tripFuel").value = "";
+      document.getElementById("blockFuel").value = "";
+      document.getElementById("ezfw").value = "";
+      document.getElementById("specsBox").classList.add("hidden");
+      hideError();
+      hideResult();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Hide install hint if already running as standalone (added to home screen)
+    if (window.navigator.standalone === true) {
+      document.getElementById("installHint").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
